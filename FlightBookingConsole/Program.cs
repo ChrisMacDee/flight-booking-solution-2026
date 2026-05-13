@@ -14,6 +14,7 @@ namespace FlightBooking.Console
             processor.Register(new AddGeneralPassengerCommand(flight));
             processor.Register(new AddLoyaltyPassengerCommand(flight));
             processor.Register(new AddAirlineEmployeeCommand(flight));
+            processor.Register((new AddDiscountedPassengerCommand(flight)));
             processor.Register(new PrintSummaryCommand(flight, new FlightSummaryFormatter()));
             processor.Register(new ExitCommand(processor));
 

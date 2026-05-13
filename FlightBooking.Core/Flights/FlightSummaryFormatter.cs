@@ -36,7 +36,8 @@ namespace FlightBooking.Core.Flights
             sb.Append("Total passengers: ").Append(totals.SeatsTaken).Append(NewLine);
             sb.Append(Indentation).Append("General sales: ").Append(flight.Passengers.OfType<GeneralPassenger>().Count()).Append(NewLine);
             sb.Append(Indentation).Append("Loyalty member sales: ").Append(flight.Passengers.OfType<LoyaltyPassenger>().Count()).Append(NewLine);
-            sb.Append(Indentation).Append("Airline employee comps: ").Append(flight.Passengers.OfType<AirlineEmployeePassenger>().Count());
+            sb.Append(Indentation).Append("Airline employee comps: ").Append(flight.Passengers.OfType<AirlineEmployeePassenger>().Count()).Append(NewLine);
+            sb.Append(Indentation).Append("Discounted passengers: ").Append(flight.Passengers.OfType<DiscountedPassenger>().Count());
         }
 
         private static void AppendBaggage(StringBuilder sb, FlightTotals totals)

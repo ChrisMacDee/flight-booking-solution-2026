@@ -10,11 +10,4 @@ namespace FlightBooking.Core.Passengers
     }
 
     public sealed record PassengerBilling(double Revenue, int LoyaltyAccrued, int LoyaltyRedeemed, int Baggage);
-
-    public enum PassengerType
-    {
-        General,
-        LoyaltyMember,
-        AirlineEmployee
-    }
 }
