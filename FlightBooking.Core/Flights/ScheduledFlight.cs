@@ -1,4 +1,5 @@
 using FlightBooking.Core.Passengers;
+using FlightBooking.Core.TakeOffPolicies;
 
 namespace FlightBooking.Core.Flights
 {
@@ -13,6 +14,7 @@ namespace FlightBooking.Core.Flights
         public FlightRoute FlightRoute { get; private set; }
         public Plane Aircraft { get; private set; }
         public List<Passenger> Passengers { get; private set; }
+        public TakeOffPolicy TakeOffPolicy { get; set; }
 
         public void AddPassenger(Passenger passenger) => Passengers.Add(passenger);
 
@@ -42,8 +44,6 @@ namespace FlightBooking.Core.Flights
         }
 
         public bool MayProceed(FlightTotals totals) =>
-            totals.ProfitSurplus > 0
-            && totals.SeatsTaken < Aircraft.NumberOfSeats
-            && totals.SeatsTaken / (double)Aircraft.NumberOfSeats > FlightRoute.MinimumTakeOffPercentage;
+            TakeOffPolicy.MayProceed(Aircraft, FlightRoute, totals);
     }
 }
