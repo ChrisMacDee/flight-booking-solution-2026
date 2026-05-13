@@ -1,8 +1,9 @@
 ﻿using System;
 using System.Linq;
 using System.Collections.Generic;
+using FlightBooking.Core.Passengers;
 
-namespace FlightBooking.Core
+namespace FlightBooking.Core.Flights
 {
     public class ScheduledFlight
     {
@@ -43,36 +44,11 @@ namespace FlightBooking.Core
 
             foreach (var passenger in Passengers)
             {
-                switch (passenger.Type)
-                {
-                    case(PassengerType.General):
-                        {
-                            profitFromFlight += FlightRoute.BasePrice;
-                            totalExpectedBaggage++;
-                            break;
-                        }
-                    case(PassengerType.LoyaltyMember):
-                        {
-                            if (passenger.IsUsingLoyaltyPoints)
-                            {
-                                int loyaltyPointsRedeemed = Convert.ToInt32(Math.Ceiling(FlightRoute.BasePrice));
-                                passenger.LoyaltyPoints -= loyaltyPointsRedeemed;
-                                totalLoyaltyPointsRedeemed += loyaltyPointsRedeemed;
-                            }
-                            else
-                            {
-                                totalLoyaltyPointsAccrued += FlightRoute.LoyaltyPointsGained;
-                                profitFromFlight += FlightRoute.BasePrice;                           
-                            }
-                            totalExpectedBaggage += 2;
-                            break;
-                        }
-                    case(PassengerType.AirlineEmployee):
-                        {
-                            totalExpectedBaggage += 1;
-                            break;
-                        }
-                }
+                var billing = passenger.Bill(FlightRoute);
+                profitFromFlight += billing.Revenue;
+                totalLoyaltyPointsAccrued += billing.LoyaltyAccrued;
+                totalLoyaltyPointsRedeemed += billing.LoyaltyRedeemed;
+                totalExpectedBaggage += billing.Baggage;
                 costOfFlight += FlightRoute.BaseCost;
                 seatsTaken++;
             }
@@ -81,11 +57,11 @@ namespace FlightBooking.Core
             
             result += "Total passengers: " + seatsTaken;
             result += NEW_LINE;
-            result += INDENTATION + "General sales: " + Passengers.Count(p => p.Type == PassengerType.General);
+            result += INDENTATION + "General sales: " + Passengers.OfType<GeneralPassenger>().Count();
             result += NEW_LINE;
-            result += INDENTATION + "Loyalty member sales: " + Passengers.Count(p => p.Type == PassengerType.LoyaltyMember);
+            result += INDENTATION + "Loyalty member sales: " + Passengers.OfType<LoyaltyPassenger>().Count();
             result += NEW_LINE;
-            result += INDENTATION + "Airline employee comps: " + Passengers.Count(p => p.Type == PassengerType.AirlineEmployee);
+            result += INDENTATION + "Airline employee comps: " + Passengers.OfType<AirlineEmployeePassenger>().Count();
             
             result += VERTICAL_WHITE_SPACE;
             result += "Total expected baggage: " + totalExpectedBaggage;

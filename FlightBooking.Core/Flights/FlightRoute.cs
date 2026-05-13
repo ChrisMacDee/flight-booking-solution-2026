@@ -1,4 +1,4 @@
-﻿namespace FlightBooking.Core
+﻿namespace FlightBooking.Core.Flights
 {
     public class FlightRoute
     {
