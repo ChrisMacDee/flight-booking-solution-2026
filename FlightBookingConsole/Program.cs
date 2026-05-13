@@ -1,84 +1,25 @@
-﻿using System;
-using FlightBooking.Core;
-using FlightBooking.Core.Passengers;
-using FlightBooking.Core.Flights;
+using FlightBooking.Console.Commands;
+using FlightBooking.Console.Setup;
 
-namespace FlightBookingProblem
+namespace FlightBooking.Console
 {
     class Program
     {
-        private static ScheduledFlight _scheduledFlight ;
-
         static void Main(string[] args)
         {
-            SetupAirlineData();
-            
-            string command = "";
-            do
+            var flight = FlightFactory.CreateLondonToParis();
+            var processor = new CommandProcessor();
+
+            processor.Register(new AddGeneralPassengerCommand(flight));
+            processor.Register(new AddLoyaltyPassengerCommand(flight));
+            processor.Register(new AddAirlineEmployeeCommand(flight));
+            processor.Register(new PrintSummaryCommand(flight));
+            processor.Register(new ExitCommand(processor));
+
+            while (processor.IsRunning)
             {
-                command = Console.ReadLine() ?? "";
-                var enteredText = command.ToLower();
-                if (enteredText.Contains("print summary"))
-                {
-                    Console.WriteLine();
-                    Console.WriteLine(_scheduledFlight.GetSummary());
-                }
-                else if (enteredText.Contains("add general"))
-                {
-                    string[] passengerSegments = enteredText.Split(' ');
-                    _scheduledFlight.AddPassenger(new GeneralPassenger
-                    {
-                        Name = passengerSegments[2],
-                        Age = Convert.ToInt32(passengerSegments[3])
-                    });
-                }
-                else if (enteredText.Contains("add loyalty"))
-                {
-                    string[] passengerSegments = enteredText.Split(' ');
-                    _scheduledFlight.AddPassenger(new LoyaltyPassenger
-                    {
-                        Name = passengerSegments[2],
-                        Age = Convert.ToInt32(passengerSegments[3]),
-                        LoyaltyPoints = Convert.ToInt32(passengerSegments[4]),
-                        IsUsingLoyaltyPoints = Convert.ToBoolean(passengerSegments[5]),
-                    });
-                }
-                else if (enteredText.Contains("add airline"))
-                {
-                    string[] passengerSegments = enteredText.Split(' ');
-                    _scheduledFlight.AddPassenger(new AirlineEmployeePassenger
-                    {
-                        Name = passengerSegments[2],
-                        Age = Convert.ToInt32(passengerSegments[3]),
-                    });
-                }
-                else if (enteredText.Contains("exit"))
-                {
-                    Environment.Exit(1);
-                }
-                else
-                {
-                    Console.ForegroundColor = ConsoleColor.Red;
-                    Console.WriteLine("UNKNOWN INPUT");
-                    Console.ResetColor();
-                }
-            } while (command != "exit");
-        }
-
-        private static void SetupAirlineData()
-        {
-            FlightRoute londonToParis = new FlightRoute("London", "Paris")
-            {
-                BaseCost = 50, 
-                BasePrice = 100, 
-                LoyaltyPointsGained = 5,
-                MinimumTakeOffPercentage = 0.7
-            };
-
-            _scheduledFlight = new ScheduledFlight(londonToParis);
-
-            _scheduledFlight.SetAircraftForRoute(
-                new Plane { Id = 123, Name = "Antonov AN-2", NumberOfSeats = 12 });
+                processor.Process(System.Console.ReadLine() ?? string.Empty);
+            }
         }
     }
 }
