@@ -5,7 +5,7 @@ namespace FlightBooking.Console.Setup
 {
     public static class FlightFactory
     {
-        public static ScheduledFlight CreateLondonToParis()
+        public static ScheduledFlight CreateLondonToParis(IReadOnlyList<Plane> fleet)
         {
             var route = new FlightRoute("London", "Paris")
             {
@@ -16,7 +16,7 @@ namespace FlightBooking.Console.Setup
             };
 
             var flight = new ScheduledFlight(route);
-            flight.SetAircraftForRoute(new Plane { Id = 123, Name = "Antonov AN-2", NumberOfSeats = 12 });
+            flight.SetAircraftForRoute(fleet.First());
             return flight;
         }
     }

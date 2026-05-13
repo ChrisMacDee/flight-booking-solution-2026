@@ -10,8 +10,8 @@ namespace FlightBooking.Core.Flights
         private static readonly string VerticalWhiteSpace = Environment.NewLine + Environment.NewLine;
         private static readonly string NewLine = Environment.NewLine;
         private const string Indentation = "    ";
-
-        public string Format(ScheduledFlight flight, FlightTotals totals)
+        
+        public string Format(ScheduledFlight flight, FlightTotals totals, IReadOnlyList<Plane> otherPlanes)
         {
             var sb = new StringBuilder();
 
@@ -20,7 +20,7 @@ namespace FlightBooking.Core.Flights
             AppendBaggage(sb, totals);
             AppendFinancials(sb, totals);
             AppendLoyalty(sb, totals);
-            AppendTakeOffDecision(sb, flight, totals);
+            AppendTakeOffDecision(sb, flight, totals, otherPlanes);
 
             return sb.ToString();
         }
@@ -61,10 +61,21 @@ namespace FlightBooking.Core.Flights
             sb.Append("Total loyalty points redeemed: ").Append(totals.LoyaltyRedeemed).Append(NewLine);
         }
 
-        private static void AppendTakeOffDecision(StringBuilder sb, ScheduledFlight flight, FlightTotals totals)
+        private static void AppendTakeOffDecision(StringBuilder sb, ScheduledFlight flight, FlightTotals totals, IReadOnlyList<Plane> otherPlanes)
         {
             sb.Append(VerticalWhiteSpace);
-            sb.Append(flight.MayProceed(totals) ? "THIS FLIGHT MAY PROCEED" : "FLIGHT MAY NOT PROCEED");
+
+            var mayProceed = flight.MayProceed(totals);
+            sb.Append(mayProceed ? "THIS FLIGHT MAY PROCEED" : "FLIGHT MAY NOT PROCEED").Append(NewLine);
+
+            if (mayProceed) return;
+            if (!otherPlanes.Any()) return;
+            sb.Append("Other more suitable aircraft are:").Append(NewLine);
+
+            foreach (var plane in otherPlanes)
+            {
+                sb.Append($"{plane.Name} could handle this flight.").Append(NewLine);
+            }
         }
     }
 }

@@ -31,7 +31,8 @@ namespace FlightBooking.Core.Flights
             int loyaltyRedeemed = 0;
             int baggage = 0;
             int seats = 0;
-
+            int employeesOnBoard = 0;
+            
             foreach (var passenger in Passengers)
             {
                 var billing = passenger.Bill(FlightRoute);
@@ -41,9 +42,11 @@ namespace FlightBooking.Core.Flights
                 baggage += billing.Baggage;
                 cost += FlightRoute.BaseCost;
                 seats++;
+                
+                if(passenger is AirlineEmployeePassenger) employeesOnBoard++;
             }
 
-            return new FlightTotals(seats, revenue, cost, loyaltyAccrued, loyaltyRedeemed, baggage);
+            return new FlightTotals(seats, employeesOnBoard, revenue, cost, loyaltyAccrued, loyaltyRedeemed, baggage);
         }
 
         public bool MayProceed(FlightTotals totals) =>
