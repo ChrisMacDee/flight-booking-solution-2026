@@ -9,17 +9,20 @@ namespace FlightBooking.Core.Flights
         {
             FlightRoute = flightRoute;
             Passengers = new List<Passenger>();
+            TakeOffPolicy = new DefaultTakeOffPolicy();
         }
 
         public FlightRoute FlightRoute { get; private set; }
         public Plane Aircraft { get; private set; }
         public List<Passenger> Passengers { get; private set; }
-        public TakeOffPolicy TakeOffPolicy { get; set; }
+        public ITakeOffPolicy TakeOffPolicy { get; private set; }
 
         public void AddPassenger(Passenger passenger) => Passengers.Add(passenger);
 
         public void SetAircraftForRoute(Plane aircraft) => Aircraft = aircraft;
 
+        public void SetTakeoffRules(ITakeOffPolicy policy) => TakeOffPolicy = policy;
+        
         public FlightTotals CalculateTotals()
         {
             double revenue = 0;
