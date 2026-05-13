@@ -1,16 +1,9 @@
-﻿using System;
-using System.Linq;
-using System.Collections.Generic;
 using FlightBooking.Core.Passengers;
 
 namespace FlightBooking.Core.Flights
 {
     public class ScheduledFlight
     {
-        private readonly string VERTICAL_WHITE_SPACE = Environment.NewLine + Environment.NewLine;
-        private readonly string NEW_LINE = Environment.NewLine;
-        private const string INDENTATION = "    ";
-
         public ScheduledFlight(FlightRoute flightRoute)
         {
             FlightRoute = flightRoute;
@@ -21,77 +14,36 @@ namespace FlightBooking.Core.Flights
         public Plane Aircraft { get; private set; }
         public List<Passenger> Passengers { get; private set; }
 
-        public void AddPassenger(Passenger passenger)
-        {
-            Passengers.Add(passenger);
-        }
+        public void AddPassenger(Passenger passenger) => Passengers.Add(passenger);
 
-        public void SetAircraftForRoute(Plane aircraft)
-        {
-            Aircraft = aircraft;
-        }
-        
-        public string GetSummary()
-        {
-            double costOfFlight = 0;
-            double profitFromFlight = 0;
-            int totalLoyaltyPointsAccrued = 0;
-            int totalLoyaltyPointsRedeemed = 0;
-            int totalExpectedBaggage = 0;
-            int seatsTaken = 0;
+        public void SetAircraftForRoute(Plane aircraft) => Aircraft = aircraft;
 
-            string result = "Flight summary for " + FlightRoute.Title;
+        public FlightTotals CalculateTotals()
+        {
+            double revenue = 0;
+            double cost = 0;
+            int loyaltyAccrued = 0;
+            int loyaltyRedeemed = 0;
+            int baggage = 0;
+            int seats = 0;
 
             foreach (var passenger in Passengers)
             {
                 var billing = passenger.Bill(FlightRoute);
-                profitFromFlight += billing.Revenue;
-                totalLoyaltyPointsAccrued += billing.LoyaltyAccrued;
-                totalLoyaltyPointsRedeemed += billing.LoyaltyRedeemed;
-                totalExpectedBaggage += billing.Baggage;
-                costOfFlight += FlightRoute.BaseCost;
-                seatsTaken++;
+                revenue += billing.Revenue;
+                loyaltyAccrued += billing.LoyaltyAccrued;
+                loyaltyRedeemed += billing.LoyaltyRedeemed;
+                baggage += billing.Baggage;
+                cost += FlightRoute.BaseCost;
+                seats++;
             }
 
-            result += VERTICAL_WHITE_SPACE;
-            
-            result += "Total passengers: " + seatsTaken;
-            result += NEW_LINE;
-            result += INDENTATION + "General sales: " + Passengers.OfType<GeneralPassenger>().Count();
-            result += NEW_LINE;
-            result += INDENTATION + "Loyalty member sales: " + Passengers.OfType<LoyaltyPassenger>().Count();
-            result += NEW_LINE;
-            result += INDENTATION + "Airline employee comps: " + Passengers.OfType<AirlineEmployeePassenger>().Count();
-            
-            result += VERTICAL_WHITE_SPACE;
-            result += "Total expected baggage: " + totalExpectedBaggage;
-
-            result += VERTICAL_WHITE_SPACE;
-
-            result += "Total revenue from flight: " + profitFromFlight;
-            result += NEW_LINE;
-            result += "Total costs from flight: " + costOfFlight;
-            result += NEW_LINE;
-
-            double profitSurplus = profitFromFlight - costOfFlight;
-
-            result += (profitSurplus > 0 ? "Flight generating profit of: " : "Flight losing money of: ") + profitSurplus;
-
-            result += VERTICAL_WHITE_SPACE;
-
-            result += "Total loyalty points given away: " + totalLoyaltyPointsAccrued + NEW_LINE;
-            result += "Total loyalty points redeemed: " + totalLoyaltyPointsRedeemed + NEW_LINE;
-
-            result += VERTICAL_WHITE_SPACE;
-
-            if (profitSurplus > 0 && 
-                seatsTaken < Aircraft.NumberOfSeats && 
-                seatsTaken / (double)Aircraft.NumberOfSeats > FlightRoute.MinimumTakeOffPercentage)
-                result += "THIS FLIGHT MAY PROCEED";
-            else
-                result += "FLIGHT MAY NOT PROCEED";
-
-            return result;
+            return new FlightTotals(seats, revenue, cost, loyaltyAccrued, loyaltyRedeemed, baggage);
         }
+
+        public bool MayProceed(FlightTotals totals) =>
+            totals.ProfitSurplus > 0
+            && totals.SeatsTaken < Aircraft.NumberOfSeats
+            && totals.SeatsTaken / (double)Aircraft.NumberOfSeats > FlightRoute.MinimumTakeOffPercentage;
     }
 }

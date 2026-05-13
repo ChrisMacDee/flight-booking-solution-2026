@@ -1,5 +1,6 @@
 using FlightBooking.Console.Commands;
 using FlightBooking.Console.Setup;
+using FlightBooking.Core.Flights;
 
 namespace FlightBooking.Console
 {
@@ -13,7 +14,7 @@ namespace FlightBooking.Console
             processor.Register(new AddGeneralPassengerCommand(flight));
             processor.Register(new AddLoyaltyPassengerCommand(flight));
             processor.Register(new AddAirlineEmployeeCommand(flight));
-            processor.Register(new PrintSummaryCommand(flight));
+            processor.Register(new PrintSummaryCommand(flight, new FlightSummaryFormatter()));
             processor.Register(new ExitCommand(processor));
 
             while (processor.IsRunning)
