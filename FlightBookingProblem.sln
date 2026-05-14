@@ -1,6 +1,6 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FlightBooking.Console", "FlightBookingConsole\FlightBooking.Console.csproj", "{EA075571-C5B7-4C0E-B0AC-7CCCBD1B2552}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FlightBooking.Console", "FlightBooking.Console\FlightBooking.Console.csproj", "{EA075571-C5B7-4C0E-B0AC-7CCCBD1B2552}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FlightBooking.Core", "FlightBooking.Core\FlightBooking.Core.csproj", "{22F6B34B-9154-4944-B1FD-D5564E250AE9}"
 EndProject

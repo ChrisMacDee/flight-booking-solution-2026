@@ -13,7 +13,7 @@ public class RelaxedTakeOffPolicy : ITakeOffPolicy
         var revenueOk = totals.ProfitSurplus > 0 || employeesCoverMinimum;
 
         return revenueOk
-               && totals.SeatsTaken < aircraft.NumberOfSeats
+               && totals.SeatsTaken <= aircraft.NumberOfSeats
                && totals.SeatsTaken / (double)aircraft.NumberOfSeats > route.MinimumTakeOffPercentage;
     }
 

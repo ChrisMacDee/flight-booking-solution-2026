@@ -10,9 +10,6 @@ public class SetTakeOffRulesCommand(ScheduledFlight flight, IReadOnlyDictionary<
 
     public void Execute(string[] args)
     {
-        // Get keys
-        // Find key
-        //If successful, set it, otherwise report a failure.
         var newRule = args[0];
         var match = policies.Keys
             .OrderByDescending(verb => verb.Length)

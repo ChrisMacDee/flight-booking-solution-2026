@@ -66,7 +66,7 @@ namespace FlightBooking.Core.Flights
             sb.Append(VerticalWhiteSpace);
 
             var mayProceed = flight.MayProceed(totals);
-            sb.Append(mayProceed ? "THIS FLIGHT MAY PROCEED" : "FLIGHT MAY NOT PROCEED").Append(NewLine);
+            sb.Append(mayProceed ? "THIS FLIGHT MAY PROCEED" : "THIS FLIGHT MAY NOT PROCEED").Append(NewLine);
 
             if (mayProceed) return;
             if (!otherPlanes.Any()) return;
